@@ -1,121 +1,85 @@
-# RS Thrusters v0.1.83
+# RS Thrusters v0.1.83 — Multi-Framework Retail and Gas Access Edition
 
-Installable directional thrusters for FiveM automobiles, with assisted hover, native angular-velocity stabilization, full 360-degree stunts, and synchronized vapor effects.
+**Reality Sucks Scripts · Free full editable source · GTA V Legacy + Enhanced**
 
-## Installation and update path
+Install a cold-gas propulsion upgrade on supported automobiles: hovering, assisted flight and directional exhaust effects. Gameplay handling varies by vehicle and must be tested on your server. The retail bridge supports QBCore, Qbox, ESX, and standalone ox_inventory while retaining administrator-only ACE test commands.
 
-[GitHub source](https://github.com/RealitySucksRP/rs-thrusters)
+## Quick install
 
-Place the resource here, with `fxmanifest.lua` directly inside `rs-thrusters`:
+1. Extract resource as **`rs-thrusters`**; verify `fxmanifest.lua` is directly inside.
+2. Ensure OneSync is enabled. Start your chosen framework/inventory before `ensure rs-thrusters`.
+3. Follow the matching QBCore, Qbox/ox_inventory, or ESX section in [integration/STORE_SETUP.md](integration/STORE_SETUP.md).
+4. Add item definitions and both inventory PNG icons, then add items to your chosen public shop's inventory. Example shop prices: **$25,000 kit**, **$2,500 refill** (configure for your server economy).
+5. Restart server after modifying framework item lists; buy the item, leave the car, **Use** the kit near a parked networked automobile. After a successful installation, enter the car and press **G** to toggle thrusters.
 
-```text
-server-data/
-  resources/
-    [rs-resources]/
-      rs-thrusters/
-        fxmanifest.lua
-        config.lua
-        client/
-        server/
-        html/
-        data/
+**Sale item:** `rs_thruster_kit` (RS Thruster Kit). **Optional gas item:** `rs_thruster_refill`. They can be bought by any player when included in an unrestricted shop. On successful use, the server checks the player really owns the item, checks the automobile and distance, consumes one item, saves the upgrade and replicates the installed state. Duplicate installation and failed validation don't charge another item.
+
+**This resource does not add a new physical shop location.** It provides product entries for existing mechanic/vehicle-parts and black-market stores. Optional player-to-shop buyback is now included but DISABLED until actual mechanic/black-market coordinates and payout prices are set in Config.Buyback. Use /rstsellkit and /rstsellrefill at those configured locations; see integration/STORE_SETUP.md.
+
+## Gas economy and player permissions
+
+`config.lua` now has three server-owner-selected gas modes. **Unlimited gas remains the default** and preserves existing unlimited-flight behavior:
+
+```lua
+Config.Gas = {
+    Mode = 'unlimited', -- 'unlimited', 'refill', 'mixed'
+    RefillMinutes = 60, -- at least 60 minutes of ACTIVE use per full cartridge
+    UnlimitedAce = 'rs_thrusters.unlimited',
+    EmergencyLandingReserve = true,
+    EmergencyReserveSeconds = 60, -- additional landing time after regular gas runs out
+}
 ```
 
-When downloading the GitHub source ZIP, rename the extracted `rs-thrusters-main` folder to **`rs-thrusters`**. Keep this name for the inventory exports.
+- **`unlimited`**: everyone can use thrusters without gas loss; empty saved tanks cannot stop flight.
+- **`refill`**: everyone consumes the vehicle's tank when jets fire. Every full cartridge grants 60 minutes of active-use time by default (configurable upward). The tank does **not** drain while idle.
+- **`mixed`**: the current driver with the configured ACE gets unlimited gas; all other drivers use the same vehicle's saved refill tank. ACE permissions follow the player, **not** the vehicle. A VIP does not drain or refill the tank automatically.
+- Refill purchases and installation remain inventory-based for all frameworks. In `unlimited` mode, cartridges are unnecessary; in `mixed` mode, only refill drivers need them.
+- Thruster forces and hover/stunt controls do **not** scale down with gas pressure. Near-empty gas displays a warning; a separately tracked 60-second emergency reserve is available for a controlled landing. When that reserve expires, jets stop.
+- The **client's old tank-duration slider is disabled** in metered modes: only the server owner chooses the time. A client cannot make its own tank last longer.
 
-Add to `server.cfg` after optional inventory/target dependencies:
+For a mixed VIP setup add to `server.cfg`:
 
 ```cfg
-ensure rs-thrusters
+add_ace group.thruster_vip rs_thrusters.unlimited allow
+add_principal identifier.license:REPLACE_WITH_LICENSE group.thruster_vip
+# Optionally: add_ace group.admin rs_thrusters.unlimited allow
 ```
 
-OneSync is required for server-side entity validation and replicated state. `ox_inventory` and `ox_target` are optional integrations. The resource stores installs and tank levels in `data/installs.json`, keyed by normalized model and plate.
+Use `/rstgas` while driving an upgraded vehicle to see **your server-verified access mode, remaining tank percentage and reserve**. Do not confuse this ACE with `rs_thrusters.test`: regular item installation is open to all players; only administrator test commands require `rs_thrusters.test`.
 
-For updates, back up the resource and preserve your `data/installs.json` and custom configuration. Merge the new configuration keys. Land and park before `restart rs-thrusters`; restarting while airborne interrupts lift. The public source excludes live vehicle records.
+**Upgrade caution:** Keep your live `data/installs.json`; older vehicle records are supported. Changing gas mode does not reset saved pressure. Players with empty tanks regain flight under unlimited mode, without automatically refilling the stored tank. To refill a vehicle when changing back to refill/mixed, use a purchased cartridge or an authorized ACE test refill.
 
-## What changed
+## ACE-only admin test commands
 
-- Native angular-velocity control drives assisted roll/flip rotation and assisted hover attitude, while thrust handles lift and translation.
-- Geometric chassis tracking follows a full revolution through the inverted position, with acceleration and braking profiles approaching 360 degrees.
-- Native barrel rolls start from one stunt input on any eligible vehicle model. The native controls rotation, braking, and final leveling without the manual direction probes.
-- Peak stunt speed is now 2.50 rad/s for front/back flips and 1.75 rad/s for left/right rolls, 25% above v0.1.67. Braking ramps were adjusted with the speed increase.
-- Controller stunts use **RB**, with the left stick choosing the direction. R3 holds forward boost.
-- Native GTA camera is the default. The rear flight camera is optional in F7 or `/rstcam`.
-- The optional jet-torque roll mode retains saved per-model calibration, including the live-verified Yosemite Rancher signs.
-- Exhaust uses a narrow core and wider downstream vapor layers. F7 offers stock white, solid color, or speed-based colors, with a separate max-thrust color.
-
-See [CHANGELOG.md](CHANGELOG.md) for recent changes and validation status.
-
-## Controls
-
-Set `Config.Keybinds.RollRight` and `Config.Keybinds.RollLeft` in `config.lua` to change the default roll keys. Use uppercase letters such as `K` and `L`. Players can rebind **RS Thrusters - Assisted right barrel roll** and **RS Thrusters - Assisted left barrel roll** under GTA Settings > Key Bindings > FiveM. Saved player bindings take precedence over the defaults.
-
-| Action | Keyboard | Xbox |
-| --- | --- | --- |
-| Thrusters on/off | G | D-pad Down |
-| Lift / climb | Space | A |
-| Forward boost | Hold Shift | Hold R3 |
-| Hover on/off | H | X |
-| Hover forward / backward | W / S | RT / LT |
-| Hover sideways in Helicopter mode | A / D | Left stick left / right |
-| Turn in Helicopter mode | Left / Right arrows | Right stick left / right |
-| Descend in Helicopter mode | Left Ctrl | B |
-| Air brake | Z | LB + B in Helicopter mode |
-| Full front/back flip | Alt + Up / Down | Hold RB, center left stick, then flick Up / Down |
-| Full left/right roll | Alt + Left / Right | Hold RB, center left stick, then flick Left / Right |
-| Front flip / right roll / left roll | J / K / L | RB + X also requests right roll |
-| Cancel stunt and stabilize | Backspace | LB + D-pad Up |
-| Settings | F7 | Use keyboard/menu |
-
-Helicopter hover holds altitude when climb/descent input is released. In Car hover style, left-stick steering turns the nose instead of sliding. Xbox right-stick vertical pitch is **off by default**; F7 can enable it. Mouse look remains available during hover.
-
-Assisted full stunts need open air, adequate clearance, and network ownership of the vehicle. The controller steadies or climbs before starting if needed. Use a stunt key or RB and the left stick to start directly.
-
-## Commands and diagnostics
-
-| Command | Purpose |
-| --- | --- |
-| `/rstmenu` | Open flight settings |
-| `/rststyle` | Switch hover control style |
-| `/rstcam` | Toggle the optional rear flight camera |
-| `/rstflip` / `/rstbackflip` | Full front / back flip |
-| `/rstroll` / `/rstrollleft` | Full right / left barrel roll |
-| `/rstrecover` | Cancel a stunt and request stabilization |
-| `/rstdiag` | Print version, vehicle, named nozzles, forces, pilot inputs, recovery state, and key/controller counters to F8 |
-| `/rstnativecheck` | No-op angular-velocity native binding check |
-| `/rstrollprobe` / `/rstrollprobeleft` | Optional short right / left probes for jet-torque calibration |
-
-Native rolls are enabled by default with `Config.Physics.StuntRollGovernorEnabled`. If an administrator disables that option, the jet-torque roll controller requires calibration. Run both probes from a level, steady hover in open air at least 20 m up. The client saves matching signs per model across thruster toggles and restarts.
-
-## Inventory and developer installation
-
-For `ox_inventory`, merge the entries from [integration/ox_inventory_items.txt](integration/ox_inventory_items.txt) into the existing items table. The kit and refill exports are `rs-thrusters.installKit` and `rs-thrusters.refillKit`. The server validates installation/refill requests and removes an item after a successful action. `ox_target` adds vehicle installation and refill options when available.
-
-For standalone development testing, explicitly enable the gated commands:
+Normal inventory purchases and installs require **no ACE**. For restricted free test installs, add to `server.cfg`:
 
 ```cfg
 set rs_thrusters_dev_mode 1
 add_ace group.admin rs_thrusters.test allow
 ```
 
-Then use `/rstinstall` or `/rstrefill` as the driver. These commands are disabled unless developer mode and the ACE permission are enabled.
+Then authorized admins seated in a car can run `/rstinstall` or `/rstrefill`. For a public server, leave dev mode disabled unless testing. Never grant `rs_thrusters.test` to all players.
 
-## Configuration
+## Controls
 
-- `Config.Debug = false` keeps routine flight and stunt logs quiet. Use `/rstdiag` for an on-demand snapshot.
+- **G:** thrusters on/off. **Space / Xbox A:** ascend. **H:** toggle hover. **F7:** compact flight settings UI.
+- **Shift / Xbox R3:** boost. **W/S or RT/LT:** forward/reverse in Helicopter hover. **A/D or left stick:** slide sideways. **Left/Right arrows or right stick:** yaw.
+- **Left Ctrl / D-pad Up:** descend in Helicopter hover. **J/K/L:** front flip / right roll / left roll. **Backspace:** cancel stunt and stabilize.
+- `/rstdiag`, `/rstnativecheck`, `/rstrollprobe`, `/rstrollprobeleft`: flight diagnostics and optional calibration.
 
-- `Config.Pressure.ConsumptionEnabled = false` keeps effective gas pressure full for testing. Set it to `true` for tank consumption.
-- `DefaultDurationSeconds = 180`, `MinDurationSeconds = 60`, and `MaxDurationSeconds = 600` control tank duration. `AllowPlayerDuration` allows the F7 slider within those limits. The baseline is four lift jets at full output. Actual duration depends on active jets and output.
-- `Config.Physics.StuntPitchMaxRate`, `StuntPitchAcceleration`, and `StuntPitchDeceleration` tune front/back flip speed and braking.
-- `StuntRollMaxRate`, `StuntRollGovernorMaxRoll`, and `StuntRollGovernorDeceleration` tune barrel roll speed and braking together.
-- `AssistedHoverMoveSpeed = 14.0` m/s sets the assisted hover movement target. Boost has separate tuning.
-- `Config.FlightCamera.EnabledByDefault = false` leaves GTA's native camera active. A saved player camera preference may override this default.
-- `Config.Fx` controls particle layers, colors, and visual placement. `Config.Nozzles` provides normalized model-relative nozzle geometry; vehicle shape and particle orientation still need visual checks on new models.
+Existing player-customized keybindings can override server defaults. Assisted stunts require clearance and vehicle-dependent physics.
 
-The RPM display represents simulated nozzle activity. Gas pressure shows a percentage of tank capacity.
+## Compatibility
 
-## Validation status
+- FXServer **OneSync** required for server vehicle validation and state replication.
+- Flight functionality remains standalone; only shop/item support requires your configured inventory.
+- Optional integrations: QBCore, Qbox, ESX, `ox_inventory`, and `ox_target`.
+- Qbox supports item registration through `ox_inventory/data/items.lua`; **not** deprecated `qbx_core/shared/items.lua`.
+- For ox_lib/ox_inventory installations requiring `require`, follow the dependency instructions from your installed versions; this resource does not bundle them.
+- Source code is editable, no escrow; redistribution permissions depend on your license. No standalone redistribution license was included with the supplied source.
 
-Live v0.1.67 feedback and logs confirmed all four stunts, including maneuvers while moving. One right-roll attempt reached 359 degrees and then overshot during settling. v0.1.68 kept the native active during that handoff.
+## Upgrade safety
 
-v0.1.69 passed Lua syntax checks and 24 simulated native rolls from the stunt request through leveling without reading calibration. The simulation also checked the low-altitude queue, the optional jet-torque gate, and the return to hover when the native is unavailable. The new speed and direct-roll behavior await live FiveM validation.
+**Preserve your live `data/installs.json`** and your customized `config.lua`; the ZIP contains only an empty starter database. Do not restart during airborne flight. This build adds optional server-side buyback and shop integration guidance, not new flight physics; retail and resale integration still require live testing.
+
+For item and shop snippets, image locations, validation and ACE setup: **[integration/STORE_SETUP.md](integration/STORE_SETUP.md)**.
