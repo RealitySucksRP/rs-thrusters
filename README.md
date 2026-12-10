@@ -1,7 +1,9 @@
 # RS Thrusters
 
+**Latest packaged release:** [0.1.84](https://github.com/RealitySucksRP/rs-thrusters/releases/latest/download/rs-thrusters.zip)
+
 <p align="center">
-  <a href="https://reality-sucks-rp-webstore.tebex.io/package/7794426"><img src="https://github.com/user-attachments/assets/1ac167e4-bdaa-434d-b1a4-6bbe09112ac0" alt="RS Thrusters cover preview" width="900"></a>
+  <a href="https://reality-sucks-rp-webstore.tebex.io/package/7794426"><img src="docs/images/rs-release-cover.webp" alt="RS Thrusters cover preview" width="900"></a>
 </p>
 
 <p align="center">
