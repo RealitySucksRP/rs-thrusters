@@ -16,7 +16,7 @@
   <a href="https://realitysucksrp.github.io/"><img src="https://img.shields.io/badge/RS-WEBSITE-202830?style=flat-square" alt="RealitySucksRP website"></a>
   <a href="https://reality-sucks-rp-webstore.tebex.io/"><img src="https://img.shields.io/badge/TEBEX-STORE-b55418?style=flat-square" alt="RealitySucksRP Tebex store"></a>
   <a href="https://discord.gg/e9V3rPHySx"><img src="https://img.shields.io/badge/JOIN-DISCORD-5865F2?style=flat-square" alt="Join the RealitySucksRP Discord"></a>
-  <a href="https://www.youtube.com/@RealitySucksRP"><img src="https://img.shields.io/badge/RS-YOUTUBE-a82424?style=flat-square" alt="RealitySucksRP YouTube channel"></a>
+  <a href="https://www.youtube.com/@RealitySucks_Scripts"><img src="https://img.shields.io/badge/RS-YOUTUBE-a82424?style=flat-square" alt="RealitySucksRP YouTube channel"></a>
   <a href="https://github.com/RealitySucksRP/rs-thrusters"><img src="https://img.shields.io/badge/VIEW-GITHUB-30363d?style=flat-square" alt="RS Thrusters GitHub repository"></a>
 </p>
 
@@ -38,7 +38,7 @@ Install the resource at `resources/[rs-resources]/rs-thrusters` and add `ensure 
 
 Configurable directional thrusters for FiveM cars, with hover and flight assistance, aerial stunts, synchronized exhaust, and keyboard or controller input.
 
-[Download current source ZIP](https://github.com/RealitySucksRP/rs-thrusters/archive/refs/heads/main.zip) · [GitHub](https://github.com/RealitySucksRP/rs-thrusters) · [Website](https://realitysucksrp.github.io/) · [Store](https://reality-sucks-rp-webstore.tebex.io/) · [Discord](https://discord.gg/e9V3rPHySx) · [YouTube](https://www.youtube.com/@RealitySucksRP) · [Free scripts](https://reality-sucks-rp-webstore.tebex.io/category/free-scripts)
+[Download current source ZIP](https://github.com/RealitySucksRP/rs-thrusters/archive/refs/heads/main.zip) · [GitHub](https://github.com/RealitySucksRP/rs-thrusters) · [Website](https://realitysucksrp.github.io/) · [Store](https://reality-sucks-rp-webstore.tebex.io/) · [Discord](https://discord.gg/e9V3rPHySx) · [YouTube](https://www.youtube.com/@RealitySucks_Scripts) · [Free scripts](https://reality-sucks-rp-webstore.tebex.io/category/free-scripts)
 
 [Previous packaged release](https://github.com/RealitySucksRP/rs-thrusters/releases/tag/free-source-2026-11-06)
 
