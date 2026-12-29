@@ -20,7 +20,7 @@
   <a href="https://github.com/RealitySucksRP/rs-thrusters"><img src="https://img.shields.io/badge/VIEW-GITHUB-30363d?style=flat-square" alt="RS Thrusters GitHub repository"></a>
 </p>
 
-**Current source: v0.1.83** · Native barrel rolls start directly from your stunt input. Default roll keys are configurable. Routine stunt popups and F8 logs are off by default.
+**Current source: v0.1.84** · Native barrel rolls start directly from your stunt input. Default roll keys are configurable. Routine stunt popups and F8 logs are off by default.
 
 Install the resource at `resources/[rs-resources]/rs-thrusters` and add `ensure rs-thrusters` to `server.cfg`.
 
@@ -41,3 +41,5 @@ Configurable directional thrusters for FiveM cars, with hover and flight assista
 [Download current source ZIP](https://github.com/RealitySucksRP/rs-thrusters/archive/refs/heads/main.zip) · [GitHub](https://github.com/RealitySucksRP/rs-thrusters) · [Website](https://realitysucksrp.github.io/) · [Store](https://reality-sucks-rp-webstore.tebex.io/) · [Discord](https://discord.gg/e9V3rPHySx) · [YouTube](https://www.youtube.com/@RealitySucksRP) · [Free scripts](https://reality-sucks-rp-webstore.tebex.io/category/free-scripts)
 
 [Previous packaged release](https://github.com/RealitySucksRP/rs-thrusters/releases/tag/free-source-2026-11-06)
+
+[Package documentation](PACKAGE-README.md)

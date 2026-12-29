@@ -1,5 +1,20 @@
 # RS Thrusters changelog
 
+## 0.1.81 - 2026-11-09
+
+- Added native ESX default-inventory support for item lookup, authoritative removal/refund, and usable-item registration.
+- Kept ox_inventory as the preferred backend on Qbox, QBCore, ESX, and standalone installations.
+- Added ESX item/shop integration examples and documented mechanic/vehicle-parts and black-market placement.
+
+## 0.1.80 - 2026-11-09
+
+- Added the live RealitySucksRP store integration path: both thruster products are registered in ox_inventory and sold by RS Zombiemart's public Car Parts store.
+- Clarified that this installation intentionally uses RS Zombiemart instead of the disabled built-in ox_inventory shops.
+
+## 0.1.77 - 2026-11-08
+
+- Hold Xbox D-pad Up to descend in Helicopter hover. LB + D-pad Up still requests recovery.
+
 ## 0.1.72 - 2026-11-07
 
 - Configure default left and right roll keys in `Config.Keybinds`. Both actions remain rebindable in FiveM.
@@ -52,3 +67,4 @@
 - Keep lift and translation separate from assisted angular control.
 
 The earlier GitHub source snapshot was 0.1.53. Historical release downloads remain separate from the current main-branch source.
+

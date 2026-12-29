@@ -8,6 +8,12 @@ local rollCalibration = {ready=false, [1]=nil, [-1]=nil, actuation=1, feedback=1
 local lastTransmit, lastSync, lastSyncVehicle = 0, 0, 0
 local emitters, dimensions = {}, {}
 local assetLoaded = false
+-- Catalyst integration is opt-in. It does not change physics, gas, or the UI.
+-- The two exported YPTs use separate dictionaries for Legacy and Enhanced.
+local fxAsset, fxEffect, fxLayers = Config.Fx.Asset, Config.Fx.Name, Config.Fx.Layers
+local catalystFxRequested = GetConvarInt('rs_thrusters_catalyst_fx', 0) == 1
+local catalystFxAttempted = false
+local catalystFxActive = false
 local mode = Config.UI.ModeDefault
 local hoverStyle = Config.UI.HoverStyleDefault
 local controllerPitchEnabled = Config.Physics.ControllerPitchDefault == true
@@ -2788,15 +2794,57 @@ local function stopEffects(vehicle)
     end
     emitters[vehicle] = nil
 end
+local function requestParticleAsset(asset, timeoutMs)
+    if type(asset) ~= 'string' or asset == '' then return false end
+    RequestNamedPtfxAsset(asset)
+    local deadline = GetGameTimer() + timeoutMs
+    while not HasNamedPtfxAssetLoaded(asset) and GetGameTimer() < deadline do Wait(50) end
+    local loaded = HasNamedPtfxAssetLoaded(asset)
+    return loaded == true or loaded == 1
+end
+
 local function loadAsset()
     if assetLoaded then return true end
-    RequestNamedPtfxAsset(Config.Fx.Asset)
-    local deadline = GetGameTimer() + 4000
-    while not HasNamedPtfxAssetLoaded(Config.Fx.Asset) and GetGameTimer() < deadline do Wait(50) end
-    assetLoaded = HasNamedPtfxAssetLoaded(Config.Fx.Asset)
-    if not assetLoaded then debugLog('[rs-thrusters] Particle asset failed to load: ' .. Config.Fx.Asset) end
+    -- Only attempt the custom assets once per resource start. Missing Catalyst
+    -- exports fall back to the original steam effect, rather than blocking FX.
+    if catalystFxRequested and not catalystFxAttempted then
+        catalystFxAttempted = true
+        local names = {
+            GetConvar('rs_thrusters_catalyst_enhanced_asset', 'rs_thruster_fx_enhanced'),
+            GetConvar('rs_thrusters_catalyst_legacy_asset', 'rs_thruster_fx_legacy'),
+        }
+        for _, candidate in ipairs(names) do
+            if requestParticleAsset(candidate, 1400) then
+                fxAsset = candidate
+                fxEffect = GetConvar('rs_thrusters_catalyst_effect', 'cold_gas_jet')
+                -- A Catalyst plume has its own lifetime/shape; do not multiply
+                -- it into the built-in steam's three offset layers.
+                fxLayers = {{Distance=0.0, Scale=1.0, Alpha=1.0, Fade=1.0}}
+                catalystFxActive, assetLoaded = true, true
+                print(('[rs-thrusters] Catalyst PTFX active: %s / %s'):format(fxAsset, fxEffect))
+                break
+            end
+        end
+        if not catalystFxActive then
+            print('[rs-thrusters] Catalyst PTFX not found; preserving stock steam effects')
+        end
+    end
+    if not assetLoaded then
+        assetLoaded = requestParticleAsset(Config.Fx.Asset, 4000)
+        if assetLoaded then
+            fxAsset, fxEffect, fxLayers = Config.Fx.Asset, Config.Fx.Name, Config.Fx.Layers
+        else
+            debugLog('[rs-thrusters] Particle asset failed to load: ' .. Config.Fx.Asset)
+        end
+    end
     return assetLoaded
 end
+
+RegisterCommand('rstfxstatus', function()
+    local status = catalystFxActive and 'CATALYST' or 'STOCK'
+    print(('[rs-thrusters][FX] %s | loaded=%s | dict=%s | effect=%s | catalyst requested=%s'):format(
+        status, tostring(assetLoaded), fxAsset, fxEffect, tostring(catalystFxRequested)))
+end, false)
 local function exhaustColor(speed, output)
     if fxStyle == 'stock' then return '#ffffff' end
     if output >= Config.Fx.OverrunThreshold then return fxColors.overrun end
@@ -2826,7 +2874,7 @@ if fxMotion then
         while true do
             local now = GetGameTimer()
             for vehicle, entry in pairs(emitters) do
-                if next(entry.tails) and DoesEntityExist(vehicle) then
+                if not catalystFxActive and next(entry.tails) and DoesEntityExist(vehicle) then
                     local forward, right, up = GetEntityMatrix(vehicle)
                     local pose = entry.pose
                     if not pose then
@@ -2907,7 +2955,7 @@ local function setEffects(vehicle, mask, intensity, ownVehicle, hoverExhaust, ju
         end
         -- Refresh the layers together while staggering different nozzles.
         local refresh = liftJet and now >= entry.refreshAt[nozzle.name]
-        for index, layer in ipairs(Config.Fx.Layers) do
+        for index, layer in ipairs(fxLayers) do
             local key = nozzle.name .. ':' .. index
             local handle = entry.handles[key]
             local scale = fxScale * layer.Scale
@@ -2926,15 +2974,15 @@ local function setEffects(vehicle, mask, intensity, ownVehicle, hoverExhaust, ju
                     local dir = nozzle.dir
                     local pitch, roll, yaw = rot[1], rot[2], rot[3]
                     local axis
-                    if fxMotion then
+                    if fxMotion and not catalystFxActive then
                         if nozzle.kind ~= 'belly' then
                             offset = offset * clamp(tonumber(fxMotion.HorizontalReach) or 0.60, 0.1, 1.0)
                         end
                         axis = vector3(-dir[1], -dir[2], -dir[3])
                         pitch, roll, yaw = steamRotation(axis)
                     end
-                    UseParticleFxAssetNextCall(Config.Fx.Asset)
-                    local newHandle = StartParticleFxLoopedOnEntity(Config.Fx.Name, vehicle,
+                    UseParticleFxAssetNextCall(fxAsset)
+                    local newHandle = StartParticleFxLoopedOnEntity(fxEffect, vehicle,
                         x - dir[1] * offset, y - dir[2] * offset, z - dir[3] * offset,
                         pitch, roll, yaw, scale, false, false, false)
                     if newHandle and newHandle ~= 0 then
